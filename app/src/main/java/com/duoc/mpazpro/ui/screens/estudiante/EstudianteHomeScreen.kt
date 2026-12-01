@@ -14,6 +14,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.duoc.mpazpro.viewmodel.DescargasUiState
+import com.duoc.mpazpro.data.remote.dto.AsignacionDto
 import com.duoc.mpazpro.domain.model.Rol
 import com.duoc.mpazpro.domain.model.Usuario
 import com.duoc.mpazpro.ui.theme.*
@@ -26,7 +28,7 @@ private data class AsignaturaUi(
     val color: Color
 )
 
-private val asignaturas = listOf(
+private val estilosAsignaturas = listOf(
     AsignaturaUi(
         1,
         "Lenguaje",
@@ -62,6 +64,13 @@ private val asignaturas = listOf(
 fun EstudianteHomeScreen(
     usuario: Usuario,
     progreso: Float = 0f,
+    asignacionesReales: List<AsignacionDto> = emptyList(),
+    descargasState: DescargasUiState = DescargasUiState(),
+    onAbrirDescarga: (Long) -> Unit = {},
+    onEliminarDescarga: (Long) -> Unit = {},
+    isLoading: Boolean = false,
+    errorMessage: String? = null,
+    onRecargar: () -> Unit = {},
     onAsignaturaClick: (Long) -> Unit = {},
     onLogout: () -> Unit = {}
 ) {
@@ -69,6 +78,35 @@ fun EstudianteHomeScreen(
     var seleccion by remember { mutableIntStateOf(0) }
 
     val progresoSeguro = progreso.coerceIn(0f, 1f)
+
+    val asignaturas = asignacionesReales
+        .filter { it.activa }
+        .distinctBy { it.asignaturaId }
+        .map { asignacion ->
+
+            val nombre = asignacion.asignatura
+
+            val estilo = when {
+                nombre.startsWith("Lenguaje", true) ->
+                    estilosAsignaturas[0]
+
+                nombre.startsWith("Matem", true) ->
+                    estilosAsignaturas[1]
+
+                nombre.startsWith("Ciencias", true) ->
+                    estilosAsignaturas[2]
+
+                nombre.startsWith("Historia", true) ->
+                    estilosAsignaturas[3]
+
+                else -> estilosAsignaturas[0]
+            }
+
+            estilo.copy(
+                id = asignacion.asignaturaId,
+                nombre = nombre
+            )
+        }
 
     val opciones = listOf(
         "Inicio",
@@ -254,6 +292,37 @@ fun EstudianteHomeScreen(
                         }
                     }
 
+                    if (isLoading) {
+                        item {
+                            LinearProgressIndicator(
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                    }
+
+                    if (errorMessage != null) {
+                        item {
+                            Text(errorMessage, color = ErrorColor)
+
+                            TextButton(onClick = onRecargar) {
+                                Text("Volver a intentar")
+                            }
+                        }
+                    }
+
+                    if (asignaturas.isEmpty() && !isLoading && errorMessage == null) {
+                        item {
+                            Text(
+                                "Tu docente aun no te ha asignado contenido.",
+                                color = TextSecondary
+                            )
+
+                            TextButton(onClick = onRecargar) {
+                                Text("Actualizar")
+                            }
+                        }
+                    }
+
                     items(asignaturas.chunked(2).size) { fila ->
 
                         Row(
@@ -345,69 +414,19 @@ fun EstudianteHomeScreen(
             }
 
             1 -> {
-
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(paddingValues)
-                        .padding(20.dp)
-                ) {
-
-                    Text(
-                        text = "Mi avance",
-                        style =
-                            MaterialTheme.typography.headlineMedium
-                    )
-
-                    Spacer(Modifier.height(20.dp))
-
-                    TarjetaProgreso(progresoSeguro)
-
-                    Spacer(Modifier.height(20.dp))
-
-                    Text(
-                        text = "Aquí podrás revisar tu progreso por asignatura.",
-                        color = TextSecondary
-                    )
-                }
+                ProgresoScreen(
+                    asignaciones = asignacionesReales,
+                    modifier = Modifier.padding(paddingValues)
+                )
             }
 
             2 -> {
-
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(paddingValues)
-                        .padding(20.dp),
-
-                    horizontalAlignment =
-                        Alignment.CenterHorizontally,
-
-                    verticalArrangement = Arrangement.Center
-                ) {
-
-                    Icon(
-                        imageVector = Icons.Default.Download,
-                        contentDescription = null,
-                        tint = PrimaryBlue,
-                        modifier = Modifier.size(56.dp)
-                    )
-
-                    Spacer(Modifier.height(16.dp))
-
-                    Text(
-                        text = "Mis descargas",
-                        style =
-                            MaterialTheme.typography.titleLarge
-                    )
-
-                    Spacer(Modifier.height(8.dp))
-
-                    Text(
-                        text = "Aún no tienes recursos descargados.",
-                        color = TextSecondary
-                    )
-                }
+                DescargasScreen(
+                    state = descargasState,
+                    onAbrir = onAbrirDescarga,
+                    onEliminar = onEliminarDescarga,
+                    modifier = Modifier.padding(paddingValues)
+                )
             }
 
             3 -> {
