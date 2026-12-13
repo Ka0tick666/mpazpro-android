@@ -73,7 +73,7 @@ fun NavGraphBuilder.docenteGraph(
         val state by vm.uiState.collectAsStateWithLifecycle()
 
         LaunchedEffect(Unit) {
-            vm.cargarAsignaturas()
+            vm.prepararUnidadCompleta()
         }
 
         CrearUnidadDocenteScreen(

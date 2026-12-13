@@ -199,6 +199,21 @@ fun GestionUnidadesScreen(
                             Text("Editar unidad")
                         }
 
+                        if (unidad.estado == "EN_REVISION") {
+                            Button(
+                                onClick = {
+                                    cambioEstado = unidad to "APROBACION_INTEGRAL"
+                                },
+                                enabled = !state.isLoading,
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = UtpColor
+                                )
+                            ) {
+                                Text("Autorizar y publicar")
+                            }
+                        }
+
                         val estados = when (unidad.estado) {
                             "BORRADOR", "RECHAZADO" ->
                                 listOf("EN_REVISION")
@@ -294,7 +309,11 @@ fun GestionUnidadesScreen(
             },
             text = {
                 Text(
-                    "Cambiar ${unidad.titulo} al estado ${estado.replace("_", " ")}?"
+                    if (estado == "APROBACION_INTEGRAL") {
+                        "Confirma que revisaste los objetivos y materiales de ${unidad.titulo}. Al aprobar, el contenido quedara disponible para los estudiantes asignados."
+                    } else {
+                        "Cambiar ${unidad.titulo} al estado ${estado.replace("_", " ")}?"
+                    }
                 )
             },
             confirmButton = {
@@ -302,10 +321,11 @@ fun GestionUnidadesScreen(
                     onClick = {
                         cambioEstado = null
 
-                        vm.cambiarEstadoUnidad(
-                            unidad.id,
-                            estado
-                        )
+                        if (estado == "APROBACION_INTEGRAL") {
+                            vm.aprobarUnidad(unidad.id)
+                        } else {
+                            vm.cambiarEstadoUnidad(unidad.id, estado)
+                        }
                     }
                 ) {
                     Text("Confirmar")

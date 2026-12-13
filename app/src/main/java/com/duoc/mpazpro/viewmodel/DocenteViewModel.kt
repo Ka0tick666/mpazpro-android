@@ -110,6 +110,32 @@ class DocenteViewModel : ViewModel() {
         }
     }
 
+    fun prepararUnidadCompleta() = ejecutar {
+        val asignaturas = repository.obtenerAsignaturas()
+        val estudiantes = repository.obtenerEstudiantes()
+
+        _uiState.update {
+            it.copy(
+                asignaturas = asignaturas,
+                estudiantes = estudiantes,
+                imagen = null,
+                audio = null
+            )
+        }
+    }
+
+    fun crearUnidadCompleta(
+        solicitud: UnidadCompletaRequestDto
+    ) = ejecutar {
+        val unidad = repository.crearUnidadCompleta(solicitud)
+
+        _uiState.update {
+            it.copy(
+                mensaje = "Unidad ${unidad.titulo} asignada y enviada a revision UTP."
+            )
+        }
+    }
+
     fun cargarAsignaturas() = ejecutar {
 
         val asignaturas =

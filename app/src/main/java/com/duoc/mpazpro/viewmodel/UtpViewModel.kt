@@ -223,6 +223,18 @@ class UtpViewModel : ViewModel() {
         }
     }
 
+    fun aprobarUnidad(id: Long) = ejecutar {
+        val resultado = repository.aprobarUnidad(id)
+
+        actualizarUnidad(resultado)
+
+        _uiState.update {
+            it.copy(
+                mensaje = "Unidad autorizada y publicada correctamente."
+            )
+        }
+    }
+
     fun cambiarEstadoUnidad(
         id: Long,
         estado: String

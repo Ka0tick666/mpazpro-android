@@ -43,6 +43,9 @@ class UtpRepository(
         solicitud: UnidadRequestDto
     ) = api.editarUnidad(id, solicitud)
 
+    suspend fun aprobarUnidad(id: Long) =
+        api.aprobarUnidad(id)
+
     suspend fun cambiarEstadoUnidad(
         id: Long,
         estado: String

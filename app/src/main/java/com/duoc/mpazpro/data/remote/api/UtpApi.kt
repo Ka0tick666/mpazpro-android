@@ -3,7 +3,13 @@ package com.duoc.mpazpro.data.remote.api
 import com.duoc.mpazpro.data.remote.dto.*
 import retrofit2.http.*
 
+
 interface UtpApi {
+
+    @PATCH("api/utp/unidades/{id}/aprobar")
+    suspend fun aprobarUnidad(
+        @Path("id") id: Long
+    ): UnidadDto
 
     // ASIGNATURAS
 
