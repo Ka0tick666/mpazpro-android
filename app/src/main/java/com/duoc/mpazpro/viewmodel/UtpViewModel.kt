@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
+import com.duoc.mpazpro.util.mensajeErrorHttp
 import java.io.IOException
 
 data class UtpUiState(
@@ -70,15 +71,7 @@ class UtpViewModel : ViewModel() {
 
             } catch (e: HttpException) {
 
-                val mensaje = when (e.code()) {
-                    400 -> "Revisa los datos y requisitos del contenido."
-                    401 -> "La sesion ha expirado."
-                    403 -> "No tienes permisos para esta operacion."
-                    404 -> "No se encontro el contenido solicitado."
-                    409 -> "Existe un conflicto con el estado del contenido."
-                    413 -> "El archivo supera el tamano permitido."
-                    else -> "Error del servidor: ${e.code()}"
-                }
+                val mensaje = mensajeErrorHttp(e)
 
                 _uiState.update {
                     it.copy(errorMessage = mensaje)

@@ -28,6 +28,7 @@ fun DocenteHomeScreen(
     onMaterialClick: () -> Unit = {},
     onActividadesClick: () -> Unit = {},
     onEvaluacionesClick: () -> Unit = {},
+    onUnidadesClick: () -> Unit = {},
     onEstudiantesClick: () -> Unit = {}
 ) {
     var seleccion by rememberSaveable {
@@ -211,6 +212,15 @@ fun DocenteHomeScreen(
                             "Herramientas docentes",
                             style = MaterialTheme.typography.titleMedium,
                             color = TextPrimary
+                        )
+                    }
+
+                    item {
+                        TarjetaDocente(
+                            titulo = "Crear unidad",
+                            descripcion = "Preparar una nueva unidad de aprendizaje",
+                            icono = Icons.Default.Add,
+                            onClick = onUnidadesClick
                         )
                     }
 

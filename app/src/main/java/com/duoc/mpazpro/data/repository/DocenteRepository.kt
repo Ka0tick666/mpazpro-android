@@ -21,6 +21,10 @@ class DocenteRepository(
         )
 ) {
 
+    suspend fun crearUnidad(
+        solicitud: UnidadRequestDto
+    ) = api.crearUnidad(solicitud)
+
     suspend fun obtenerAsignaturas() =
         api.obtenerAsignaturas()
 

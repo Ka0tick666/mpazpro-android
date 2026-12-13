@@ -90,6 +90,17 @@ fun AsignarActividadesScreen(
         topBar = {
             TopAppBar(
                 title = { Text("Asignar aprendizaje") },
+                actions = {
+                    IconButton(
+                        onClick = vm::prepararAsignacion,
+                        enabled = !state.isLoading
+                    ) {
+                        Icon(
+                            Icons.Default.Refresh,
+                            contentDescription = "Actualizar asignaciones"
+                        )
+                    }
+                },
                 navigationIcon = {
                     IconButton(
                         onClick = onBack,
@@ -193,6 +204,28 @@ fun AsignarActividadesScreen(
                 habilitado = !state.isLoading,
                 onSeleccionar = vm::seleccionarObjetivo
             )
+
+            if (
+                state.asignaturaSeleccionada != null &&
+                state.unidades.none { it.estado == "PUBLICADO" } &&
+                !state.isLoading
+            ) {
+                Text(
+                    "UTP debe publicar la unidad antes de que puedas asignarla.",
+                    color = WarningColor
+                )
+            }
+
+            if (
+                state.unidadSeleccionada != null &&
+                state.objetivos.none { it.activo } &&
+                !state.isLoading
+            ) {
+                Text(
+                    "Esta unidad no tiene objetivos activos disponibles.",
+                    color = WarningColor
+                )
+            }
 
             objetivo?.descripcion?.let {
                 Text(

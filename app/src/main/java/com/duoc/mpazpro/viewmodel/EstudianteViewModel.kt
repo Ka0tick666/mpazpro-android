@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
+import com.duoc.mpazpro.util.mensajeErrorHttp
 import java.io.IOException
 
 data class EstudianteUiState(
@@ -68,14 +69,7 @@ class EstudianteViewModel : ViewModel() {
             } catch (e: Exception) {
 
                 val mensaje = when (e) {
-                    is HttpException -> when (e.code()) {
-                        400 -> "Revisa los datos ingresados."
-                        401 -> "Tu sesion ha expirado. Inicia sesion nuevamente."
-                        403 -> "No tienes acceso a este contenido."
-                        404 -> "El contenido no esta disponible."
-                        409 -> "No se puede realizar esta accion."
-                        else -> "Error del servidor (${e.code()})."
-                    }
+                    is HttpException -> mensajeErrorHttp(e)
 
                     is IOException ->
                         "No se pudo conectar con el servidor."

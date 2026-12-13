@@ -111,6 +111,12 @@ fun PublicacionesScreen(
                         )
 
                         Text(
+                            "Para habilitar una unidad, autoriza sus materiales, autoriza la unidad, publica los materiales y publica la unidad. Finalmente, el docente debe asignar el objetivo al estudiante.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = TextSecondary
+                        )
+
+                        Text(
                             "Publicados: ${
                                 state.materiales.count {
                                     it.estado == "PUBLICADO"

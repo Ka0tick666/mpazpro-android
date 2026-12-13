@@ -10,6 +10,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
+import com.duoc.mpazpro.util.mensajeErrorHttp
 import java.io.IOException
 
 data class DocenteUiState(
@@ -73,15 +74,7 @@ class DocenteViewModel : ViewModel() {
             } catch (e: Exception) {
 
                 val mensaje = when (e) {
-                    is HttpException -> when (e.code()) {
-                        400 -> "Revisa los datos ingresados."
-                        401 -> "Sesion no autorizada."
-                        403 -> "No tienes permisos."
-                        404 -> "Contenido no encontrado."
-                        409 -> "La operacion genera un conflicto."
-                        413 -> "El archivo es demasiado grande."
-                        else -> "Error del servidor (${e.code()})."
-                    }
+                    is HttpException -> mensajeErrorHttp(e)
 
                     is IOException ->
                         "No se pudo conectar con el servidor."
@@ -102,6 +95,18 @@ class DocenteViewModel : ViewModel() {
                     it.copy(isLoading = false)
                 }
             }
+        }
+    }
+
+    fun crearUnidad(
+        solicitud: UnidadRequestDto
+    ) = ejecutar {
+        val unidad = repository.crearUnidad(solicitud)
+
+        _uiState.update {
+            it.copy(
+                mensaje = "Unidad guardada: ${unidad.titulo}. Pendiente de revision UTP."
+            )
         }
     }
 

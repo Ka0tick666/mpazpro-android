@@ -86,6 +86,10 @@ fun NavGraphBuilder.estudianteGraph(
 
     composable(Routes.Estudiante.HOME) {
 
+        LaunchedEffect(usuario.id) {
+            vm.cargarAsignaciones()
+        }
+
         val state by vm.uiState.collectAsStateWithLifecycle()
 
         val descargasState by descargasVm.uiState.collectAsStateWithLifecycle()
@@ -120,6 +124,10 @@ fun NavGraphBuilder.estudianteGraph(
 
         val state by vm.uiState.collectAsStateWithLifecycle()
         val id = entrada.arguments?.getLong("id") ?: 0L
+
+        LaunchedEffect(id) {
+            vm.cargarAsignaciones()
+        }
 
         UnidadesScreen(
             asignaturaId = id,

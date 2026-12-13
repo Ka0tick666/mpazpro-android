@@ -51,6 +51,9 @@ fun NavGraphBuilder.docenteGraph(
         DocenteHomeScreen(
             usuario = usuario,
             onLogout = onLogout,
+            onUnidadesClick = {
+                navController.navigate("docente/unidades")
+            },
             onMaterialClick = {
                 navController.navigate("docente/materiales")
             },
@@ -63,6 +66,20 @@ fun NavGraphBuilder.docenteGraph(
             onEstudiantesClick = {
                 navController.navigate("docente/estudiantes")
             }
+        )
+    }
+
+    composable("docente/unidades") {
+        val state by vm.uiState.collectAsStateWithLifecycle()
+
+        LaunchedEffect(Unit) {
+            vm.cargarAsignaturas()
+        }
+
+        CrearUnidadDocenteScreen(
+            state = state,
+            vm = vm,
+            onBack = volver
         )
     }
 

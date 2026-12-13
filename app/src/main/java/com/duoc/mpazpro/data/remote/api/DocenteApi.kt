@@ -7,6 +7,11 @@ import retrofit2.http.*
 
 interface DocenteApi {
 
+    @POST("api/docente/unidades")
+    suspend fun crearUnidad(
+        @Body solicitud: UnidadRequestDto
+    ): UnidadDto
+
     @GET("api/docente/asignaturas")
     suspend fun obtenerAsignaturas():
         List<AsignaturaDto>
